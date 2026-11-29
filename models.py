@@ -196,15 +196,16 @@ def init_db(app):
 # --- ФУНКЦІЇ ДЛЯ РОБОТИ З ВІДГУКАМИ (FEEDBACK CRUD) ---
 def get_all_feedbacks():
     db = get_db()
-    return db.execute('SELECT * FROM feedbacks ORDER BY created_at DESC;').fetchall()
+    return db.execute('SELECT * FROM feedbacks ORDER BY created_at DESC, id DESC;').fetchall()
 
 def add_feedback(name, email, message):
     db = get_db()
-    db.execute(
+    cursor = db.execute(
         'INSERT INTO feedbacks (name, email, message) VALUES (?, ?, ?);',
         (name, email, message)
     )
     db.commit()
+    return cursor.lastrowid
 
 def delete_feedback(feedback_id):
     db = get_db()
