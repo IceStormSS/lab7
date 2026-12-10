@@ -258,13 +258,13 @@ docker compose config                   # перевірити merge конфі�
 
 ## 11. Перевірка перед здачею
 
-- [ ] `docker compose up --build` піднімає застосунок (Частина 1)
-- [ ] Сайт відкривається на `http://localhost:5000/`
-- [ ] Swagger UI доступний на `/apidocs/`
-- [ ] `/health` повертає `200` і `{"status":"ok"}`
-- [ ] `docker compose ps` показує `healthy`
-- [ ] Після `docker compose restart` дані в БД збережені
-- [ ] `compose.prod.yaml` запускає Gunicorn, а не Flask dev-сервер
-- [ ] Логи мають обмеження розміру
+- [x] `docker compose up --build` піднімає застосунок (Частина 1)
+- [x] Сайт відкривається на `http://localhost:5000/`
+- [x] Swagger UI доступний на `/apidocs/`
+- [x] `/health` повертає `200` і `{"status":"ok"}`
+- [x] `docker compose ps` показує `healthy`
+- [x] Після `docker compose restart` дані в БД збережені
+- [x] `compose.prod.yaml` запускає Gunicorn, а не Flask dev-сервер
+- [x] Логи мають обмеження розміру
 
 Частина 2 додатково перевіряє Nginx (порт 8080), автоматичний backup і restore.

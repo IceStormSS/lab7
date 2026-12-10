@@ -248,17 +248,21 @@ docker compose exec app python -c "import sqlite3; print(sqlite3.connect('/app/d
 
 | Перевірка | Результат |
 | :--- | :--- |
-| Синтаксис `compose.yaml`, `compose.override.yaml`, `compose.prod.yaml` | YAML валідний (перевірено `yaml.safe_load`) |
-| Локальні тести застосунку | `64 passed` (`pytest`, тимчасова БД) |
+| Синтаксис `compose.yaml`, `compose.override.yaml`, `compose.prod.yaml` | YAML валідний; `docker compose config` — OK |
+| Локальні тести застосунку | `95 passed` (`pytest`, тимчасова БД) |
 | `GET /health` через Flask test client | `200`, `{"status":"ok","database":"ok"}` |
 | Головна сторінка та API | `200` / `200` |
 | Конфігурація БД поза коренем проєкту | каталог створюється, БД ініціалізується |
-| Docker-запуск | виконується на ПК з Docker Desktop: `docker compose up --build` → сайт на `http://localhost:5000/`, `docker compose ps` → `healthy` |
+| `docker compose up --build` | образ `outerwear-shop:latest` (235 МБ) зібрано, контейнер `Up (healthy)` |
+| `http://localhost:5000/` | `200 OK` |
+| `http://localhost:5000/apidocs/` | `200 OK` |
+| `http://localhost:5000/health` | `200`, `{"status":"ok","database":"ok"}` |
+| Збереження даних | після `docker compose restart` — 20 товарів у БД |
+| Production-конфігурація | Gunicorn запущено, `/health` → `environment: production` |
+| Логи контейнера | Gunicorn access/error у `docker compose logs`, ротація `json-file` |
 
-> Docker Desktop на машині розробки не був встановлений, тому фінальний
-> запуск контейнера виконується за наведеними командами; конфігурація
-> перевірена статично та локальним запуском застосунку з тими самими
-> змінними середовища.
+Середовище перевірки: Docker 29.10.1, Docker Compose v5.8.1,
+Windows + Docker Desktop.
 
 ---
 
