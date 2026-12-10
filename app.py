@@ -1,6 +1,7 @@
 import os
 from flask import Flask, render_template, request, jsonify
 from flasgger import Swagger
+from werkzeug.middleware.proxy_fix import ProxyFix
 import models
 from routes.feedback import feedback_bp
 from routes.shop import shop_bp
@@ -8,12 +9,37 @@ from routes.admin import admin_bp
 from routes.api_v1 import api_v1_bp
 from routes.api_v2 import api_v2_bp
 
+
+def env_flag(name, default=False):
+    """Читає булеву змінну середовища ('1', 'true', 'yes', 'on')."""
+    value = os.environ.get(name)
+    if value is None:
+        return default
+    return value.strip().lower() in {'1', 'true', 'yes', 'on'}
+
+
+# Середовище виконання: development / production (Лабораторна робота №8)
+APP_ENV = os.environ.get('FLASK_ENV', 'production').strip().lower()
+
 app = Flask(__name__)
 
-# Конфігурація додатка
-app.config['SECRET_KEY'] = 'dev-secret-key-lab05-rest-api'
-app.config['DATABASE'] = os.path.join(app.root_path, 'db.sqlite')
+# Конфігурація додатка (значення можна перевизначити змінними середовища)
+app.config['SECRET_KEY'] = os.environ.get(
+    'SECRET_KEY', 'dev-secret-key-lab05-rest-api'
+)
+app.config['DATABASE'] = os.environ.get(
+    'DATABASE_PATH', os.path.join(app.root_path, 'db.sqlite')
+)
 app.config['JSON_AS_ASCII'] = False  # Коректне відображення кирилиці в JSON
+app.config['ENV_NAME'] = APP_ENV
+
+# Каталог для БД створюємо заздалегідь (у контейнері це /app/data)
+_database_dir = os.path.dirname(os.path.abspath(app.config['DATABASE']))
+os.makedirs(_database_dir, exist_ok=True)
+
+# За Nginx застосунок має довіряти заголовкам X-Forwarded-*
+if env_flag('TRUST_PROXY'):
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
 # Налаштування Swagger / Flasgger (Рівень 2)
 swagger_config = {
@@ -106,6 +132,30 @@ def home():
 def about():
     """Сторінка 'Про нас'."""
     return render_template('about.html')
+
+
+@app.route('/health')
+def health():
+    """Health check для Docker / оркестратора.
+
+    Перевіряє, що застосунок відповідає та база даних доступна для читання.
+    Повертає 200, якщо все гаразд, і 503 — якщо БД недоступна.
+    """
+    try:
+        db = models.get_db()
+        db.execute('SELECT 1 FROM products LIMIT 1;').fetchone()
+        return jsonify({
+            'status': 'ok',
+            'database': 'ok',
+            'environment': app.config['ENV_NAME'],
+        }), 200
+    except Exception:
+        app.logger.exception('Health check failed: database is unavailable')
+        return jsonify({
+            'status': 'error',
+            'database': 'error',
+            'environment': app.config['ENV_NAME'],
+        }), 503
 
 @app.route('/api-client')
 @app.route('/lab06')

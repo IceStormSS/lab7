@@ -11,3 +11,10 @@ htmlcov/
 *.sqlite
 *.sqlite3
 *.log
+
+# Docker / локальні дані (Лабораторна робота №8)
+.env
+.env.*
+!.env.example
+backups/
+docker-compose.override.yml

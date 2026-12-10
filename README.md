@@ -22,6 +22,7 @@
 * **База даних:** SQLite 3 (з підтримкою `PRAGMA foreign_keys = ON;` та `sqlite3.Row`)
 * **Документування API:** Flasgger 0.9.7 (OpenAPI 2.0 / Swagger UI)
 * **Тестування API:** Postman / Bruno, модульні тести Python `unittest`
+* **Контейнеризація:** Docker, Docker Compose, Gunicorn, Nginx *(Частина 2)*
 
 ---
 
@@ -32,8 +33,8 @@
 
 ### 2. Запуск через термінал:
 ```powershell
-# Активація віртуального середовища
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+# Встановлення залежностей (requirements-dev.txt включає pytest для тестів)
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 
 # Запуск сервера
 .\.venv\Scripts\python.exe app.py
@@ -42,6 +43,19 @@
 * **Головна вебсторінка магазину:** `http://127.0.0.1:5000/`
 * **Інтерактивна документація Swagger UI:** `http://127.0.0.1:5000/apidocs/`
 * **Специфікація OpenAPI JSON:** `http://127.0.0.1:5000/apispec_1.json`
+
+### 3. Запуск у Docker (Лабораторна робота №8)
+
+```powershell
+docker compose up --build
+```
+
+* **Сайт у контейнері:** `http://localhost:5000/`
+* **Health check:** `http://localhost:5000/health`
+* **Production-режим:** `docker compose -f compose.yaml -f compose.prod.yaml up -d --build`
+
+Детальна документація (архітектура, змінні середовища, volumes, backup,
+troubleshooting) — у файлі **[DOCKER.md](DOCKER.md)**.
 
 ---
 
